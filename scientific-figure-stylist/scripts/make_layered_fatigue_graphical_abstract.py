@@ -9,6 +9,7 @@ kept as separate movable sub-assets rather than flattening the whole figure.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import os
@@ -795,6 +796,123 @@ def add_local_pptx_deps() -> None:
             sys.path.insert(0, str(candidate))
 
 
+def _has_python_pptx() -> bool:
+    return importlib.util.find_spec("pptx") is not None
+
+
+def _install_python_pptx(target: Path) -> tuple[bool, str]:
+    command = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "python-pptx",
+        "--disable-pip-version-check",
+        "--no-input",
+        "--target",
+        str(target),
+    ]
+    result = subprocess.run(command, text=True, capture_output=True, check=False)
+    if result.returncode != 0:
+        detail = (result.stdout or "") + (result.stderr or "")
+        return False, detail.strip() or "python-pptx install returned non-zero exit code."
+    return True, ""
+
+
+def ensure_python_pptx_dependency() -> tuple[bool, str]:
+    add_local_pptx_deps()
+    if _has_python_pptx():
+        return True, "python-pptx already available"
+    target = WORKSPACE_DEPS
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except Exception as exc:
+        return False, f"Unable to create local dependency directory: {exc}"
+    ok, detail = _install_python_pptx(target)
+    if not ok:
+        return False, detail
+    add_local_pptx_deps()
+    if _has_python_pptx():
+        return True, "python-pptx installed into .local_py_deps"
+    return False, "python-pptx installation completed but module remains unavailable."
+
+
+def draw_pptx_with_com_fallback(outdir: Path, assets: dict[str, Path]) -> bool:
+    png_path = outdir / f"{FIGURE_NAME}.png"
+    if not png_path.exists():
+        return False
+    if not (assets["sem"].exists() and assets["ct"].exists()):
+        return False
+
+    try:
+        import win32com.client as win32  # type: ignore
+    except Exception:
+        return False
+
+    slide_width = 13.333 * 72
+    slide_height = 7.5 * 72
+    pptx_path = outdir / f"{FIGURE_NAME}.pptx"
+    app = None
+    presentation = None
+
+    def _pt(v: float) -> float:
+        return float(v) * 72
+
+    try:
+        app = win32.Dispatch("PowerPoint.Application")
+        app.Visible = False
+        presentation = app.Presentations.Add()
+        slide = presentation.Slides.Add(1, 12)
+        slide.Shapes.AddPicture(str(png_path.resolve()), False, True, 0, 0, slide_width, slide_height)
+
+        # Minimal editable scaffold with semantic layer names, so users can continue edits in PPT.
+        for role, left, top, width, height, label in [
+            ("engineering_structure", 0.82, 1.20, 4.20, 2.55, "engineering structure"),
+            ("parallel_evidence_bands", 5.20, 7.55, 46.0, 2.85, "parallel evidence bands"),
+            ("dic_field", 0.80, 1.55, 4.35, 2.55, "DIC field"),
+            ("multiscale_evidence_stack", 5.20, 1.20, 2.14, 2.82, "multiscale evidence stack"),
+            ("evidence_textures", 5.20, 1.20, 2.14, 2.82, "evidence textures"),
+            ("experiment_traces", 0.90, 5.34, 1.92, 1.20, "experiment traces"),
+            ("feature_streams", 7.30, 1.50, 4.30, 1.55, "feature streams"),
+            ("feature_interpretation", 7.00, 5.34, 2.35, 1.20, "feature interpretation"),
+            ("model_reasoning", 8.00, 1.40, 2.55, 3.18, "model reasoning"),
+            ("prediction", 11.08, 1.45, 1.82, 2.92, "prediction"),
+        ]:
+            shape = slide.Shapes.AddShape(1, _pt(left), _pt(top), _pt(width), _pt(height))
+            shape.Name = f"ppt-layer-{role}"
+            tf = shape.TextFrame.TextRange
+            tf.Text = label
+            tf.Font.Size = 10
+            tf.Font.Bold = True
+
+        preview_text = (
+            "Connected evidence graph drives predictive intelligence"
+            "\nEditable layer boxes are inserted for a direct PPT editing handoff."
+            "\nUse this file for local edits and refinements in PowerPoint."
+        )
+        note = slide.Shapes.AddTextbox(1, _pt(0.20), _pt(0.20), _pt(6.60), _pt(0.95))
+        note.TextFrame.TextRange.Text = preview_text
+        note.Name = "ppt-layer-editing-note"
+
+        # Keep editable texture sub-asset references in place for manual swap-in.
+        for picture, left, top, width, height in [
+            (str(assets["sem"].resolve()), 5.20, 1.25, 2.04, 1.25),
+            (str(assets["ct"].resolve()), 5.20, 3.05, 2.04, 1.30),
+        ]:
+            tex = slide.Shapes.AddPicture(picture, False, True, _pt(left), _pt(top), _pt(width), _pt(height))
+            tex.Name = "ppt-layer-evidence_textures"
+
+        presentation.SaveAs(str(pptx_path), 24)
+        return True
+    except Exception:
+        return False
+    finally:
+        if presentation is not None:
+            presentation.Close()
+        if app is not None:
+            app.Quit()
+
+
 def ppt_rgb(hex_color: str):
     from pptx.dml.color import RGBColor
 
@@ -917,6 +1035,14 @@ def ppt_parallel_evidence_bands(slide) -> None:
 
 def draw_pptx(outdir: Path, assets: dict[str, Path]) -> None:
     add_local_pptx_deps()
+    if not _has_python_pptx():
+        installed, detail = ensure_python_pptx_dependency()
+        if not installed:
+            if draw_pptx_with_com_fallback(outdir, assets):
+                return
+            raise RuntimeError(
+                f"Unable to create editable PPTX via python-pptx and no PowerPoint COM fallback was possible. {detail}"
+            )
     from pptx import Presentation
     from pptx.enum.shapes import MSO_SHAPE
     from pptx.util import Inches

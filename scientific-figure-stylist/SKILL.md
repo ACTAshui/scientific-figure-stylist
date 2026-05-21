@@ -86,6 +86,8 @@ Use this rejection test before asking for review: if the composition could be de
 
 Every deliverable must remain production-editable. PPTX should expose selectable `ppt-layer-*` objects for the scientific roles, SVG should expose `svg-layer-*` groups with editable text/vector paths, and raster/imagegen material is allowed only as movable texture sub-assets with vector companions. A raster can enrich the SEM/CT surface; it cannot become the figure.
 
+In Windows environments, generated `.pptx` output should be directly openable and editable in native PowerPoint. The generator should prioritize `python-pptx`; if unavailable, it should try local dependency install and fall back to COM-driven PPT generation while preserving semantic layer names for immediate manual refinement.
+
 Metal-fatigue composition brief:
 
 - Dominant metal anchor: start with a specimen, coupon, cracked component, fracture surface, or loading fixture that connects directly to the evidence corridor.

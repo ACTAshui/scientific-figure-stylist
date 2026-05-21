@@ -10,6 +10,7 @@ Record these fields in `layer_manifest.json` under `user_style_contract`:
 - `editability_target`: `pptx-svg-layered-editable`
 - `raster_policy`: `movable-texture-subassets-only`
 - `imagegen_scope`: `texture-subassets-only`
+- `ppt_open_edit`: `direct-native-edit`
 - `visual_strategy`: `composite-evidence-not-flowchart`
 - `composition_layout`: `filled-horizontal-parallel-bands`
 - `band_segment_coverage`: `distributed-across-width`
@@ -145,6 +146,7 @@ Metal-fatigue user handoff response pattern:
 - If imagegen is used, use it only for separate SEM, CT, fracture-surface, or abstract material texture sub-assets.
 - Each SEM/CT raster texture sub-asset should have a vectorized SVG companion. The bundle gate must pass `texture_vector_companions`, so missing or too-sparse companion SVGs are rejected.
 - Prefer native PowerPoint shapes, connectors, editable text, and editable mini chart linework for the scientific structure.
+- On Windows, if dependency installation is constrained, the deliverable `.pptx` should still be generated through COM fallback with semantic `ppt-layer-*` naming so users can open and edit it directly in PowerPoint.
 - SVG output must contain substantial vector paths and editable text; a raster-only SVG export is not skill-quality.
 - Use a filled horizontal evidence corridor: at least four parallel bands spanning most of the canvas width, with SEM/CT/DIC/feature-prediction information embedded inside the bands.
 - Preserve a readable left-to-right evidence story from metal specimen and DIC/SEM/CT observations into feature interpretation, ML reasoning, and final fatigue-life/crack-damage prediction. The bundle gate must pass `left_to_right_narrative_flow`, so reversed, missing, or visually disconnected feature/prediction arrows are rejected.
