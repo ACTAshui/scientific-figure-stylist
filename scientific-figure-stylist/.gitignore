@@ -1,0 +1,7 @@
+.local_py_deps/
+__pycache__/
+scripts/__pycache__/
+fatigue_life_output/
+fatigue_life_output_v2/
+fatigue_intro_outputs/
+schematic_demo_outputs/

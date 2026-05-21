@@ -88,6 +88,8 @@ Every deliverable must remain production-editable. PPTX should expose selectable
 
 In Windows environments, generated `.pptx` output should be directly openable and editable in native PowerPoint. The generator should prioritize `python-pptx`; if unavailable, it should try local dependency install and fall back to COM-driven PPT generation while preserving semantic layer names for immediate manual refinement.
 
+Semantic layer names are metadata, not visible scaffolding. Do not draw large visible layer boxes, placeholder outlines, or layer labels on top of the scientific composition just to satisfy editability. If a PPT looks like disconnected lines, white cards, or selectable scaffolds instead of a coherent figure, regenerate it with the PPT-first V2 workflow.
+
 Metal-fatigue composition brief:
 
 - Dominant metal anchor: start with a specimen, coupon, cracked component, fracture surface, or loading fixture that connects directly to the evidence corridor.
@@ -180,7 +182,13 @@ python scripts/make_schematic_demo.py --outdir schematic_demo_outputs --enhanced
 
 Use `--asset-provider procedural` for fully offline reproducible demos, or `--asset-provider imagegen-cli` when `OPENAI_API_KEY` is set and live image generation is desired.
 
-For editable metal-fatigue introduction figures, prefer:
+For editable metal-fatigue introduction figures that need to open cleanly in PowerPoint and remain directly editable, prefer the PPT-first V2 workflow:
+
+```bash
+python scripts/make_editable_fatigue_life_ppt_v2.py --outdir fatigue_life_output_v2
+```
+
+For the older full audit bundle, use:
 
 ```bash
 python scripts/make_layered_fatigue_graphical_abstract.py --topic ct-dic --outdir fatigue_intro_outputs --asset-provider auto --audit-bundle

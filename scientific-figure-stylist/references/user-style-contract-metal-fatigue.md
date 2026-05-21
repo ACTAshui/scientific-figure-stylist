@@ -41,6 +41,7 @@ Use this contract to force the figure toward an advanced research-introduction i
 - Preserve the causal story left to right: metal specimen and observations -> extracted features or local mechanism -> model reasoning -> predicted life, crack path, damage map, or risk output.
 - Make scientific richness come from real evidence roles: field maps, crack fronts, microstructure texture, formulas, feature streams, curves, importance bars, latent/model layer, and prediction readouts. Do not create richness with a decorative background, generic network glow, or unrelated particles.
 - Treat PPT/SVG editability as part of the scientific content. Required roles must be selectable as named `ppt-layer-*` PowerPoint objects and named `svg-layer-*` SVG groups; raster textures may sit inside those roles only as movable sub-assets with vector companions.
+- Keep semantic layer names in object metadata and manifests. Do not make visible `ppt-layer-*` scaffolding boxes, placeholder cards, or layer labels part of the composition.
 - Keep all user-facing review artifacts pending until the user explicitly accepts or requests revision. `design_decision.json` and post-acceptance finalization reports are forbidden during candidate generation.
 
 Advanced technology linkage override: when the user says the figure does not need to remain metal-specific, preserve the editable evidence-chain contract but allow the anchor to become a high-tech system, digital-twin hub, data fabric, sensor network, or abstract research device. The visual priority becomes a high-tech directed-link aesthetic: tonal gradients, visible link nodes, clear arrowheads, luminous but restrained evidence buses, and unambiguous left-to-right data/evidence routes. Do not force a metal specimen if the requested style is advanced connection, technology, or intelligent-network visual language.
@@ -101,6 +102,7 @@ Metal-fatigue revision target map:
 - weak technology linkage -> replace vague connectors with high-tech directed links: thicker semantic arrows, visible link nodes, tonal-gradient buses, and unambiguous left-to-right arrowheads.
 - missing prediction -> add fatigue-life, damage, crack-growth, uncertainty, or risk output as the terminal readout.
 - non-editable layers -> regenerate the candidate with named `ppt-layer-*` and `svg-layer-*` role structures; a flat raster repair is not acceptable.
+- visible semantic scaffolds -> regenerate with the PPT-first V2 workflow so semantic names remain selectable metadata while the slide reads as one coherent scientific figure.
 - flowchart-like composition -> regenerate the candidate around evidence density and a dominant metal anchor, not more boxes and arrows.
 
 Metal-fatigue human review order:
@@ -147,6 +149,7 @@ Metal-fatigue user handoff response pattern:
 - Each SEM/CT raster texture sub-asset should have a vectorized SVG companion. The bundle gate must pass `texture_vector_companions`, so missing or too-sparse companion SVGs are rejected.
 - Prefer native PowerPoint shapes, connectors, editable text, and editable mini chart linework for the scientific structure.
 - On Windows, if dependency installation is constrained, the deliverable `.pptx` should still be generated through COM fallback with semantic `ppt-layer-*` naming so users can open and edit it directly in PowerPoint.
+- For a direct editable PPT handoff, run `python scripts/make_editable_fatigue_life_ppt_v2.py --outdir fatigue_life_output_v2`; use the older full audit generator only when the review/audit bundle is required.
 - SVG output must contain substantial vector paths and editable text; a raster-only SVG export is not skill-quality.
 - Use a filled horizontal evidence corridor: at least four parallel bands spanning most of the canvas width, with SEM/CT/DIC/feature-prediction information embedded inside the bands.
 - Preserve a readable left-to-right evidence story from metal specimen and DIC/SEM/CT observations into feature interpretation, ML reasoning, and final fatigue-life/crack-damage prediction. The bundle gate must pass `left_to_right_narrative_flow`, so reversed, missing, or visually disconnected feature/prediction arrows are rejected.
