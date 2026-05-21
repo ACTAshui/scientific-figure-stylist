@@ -1,0 +1,31 @@
+{
+  "profile_name": "oa-life-science-clean-vector",
+  "source_policy": "Derived from licensed open-access examples; no protected artwork copied.",
+  "figure_count": 50,
+  "target_width_mm": 89,
+  "typography": {
+    "preferred_family": "Arial or Helvetica",
+    "axis_label_pt": 7,
+    "tick_label_pt": 6,
+    "panel_label_pt": 9,
+    "max_font_sizes": 3
+  },
+  "layout": {
+    "median_foreground_occupancy": 0.28,
+    "panel_gap_fraction": 0.035,
+    "legend_preference": "direct labels or compact top/right legend",
+    "panel_label_position": "top-left"
+  },
+  "color": {
+    "background": "#ffffff",
+    "categorical": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9"],
+    "sequential": "viridis",
+    "avoid": ["red-green-only", "rainbow-for-ordered-data"]
+  },
+  "export": {
+    "primary": ["pdf", "svg"],
+    "review": "png",
+    "dpi": 300,
+    "embed_fonts": true
+  }
+}

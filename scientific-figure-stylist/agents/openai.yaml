@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Figure Stylist"
+  short_description: "Publication figures, graphical abstracts, and editable schematics"
+  default_prompt: "Use $scientific-figure-stylist to create or audit publication-quality scientific figures, graphical abstracts, plots, and schematics, including metal-fatigue introduction graphics with advanced visual narrative, editable PPT/SVG layered outputs, and explicit human design-review gates."
